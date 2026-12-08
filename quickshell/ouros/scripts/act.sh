@@ -13,7 +13,15 @@ case "$1" in
   power)    qdbus6 org.kde.LogoutPrompt /LogoutPrompt promptAll ;;
   dnd)      if [ "$2" = on ]; then kwriteconfig6 --notify --file plasmanotifyrc --group DoNotDisturb --key Until "2100,1,1,0,0,0"
             else kwriteconfig6 --notify --file plasmanotifyrc --group DoNotDisturb --key Until --delete; fi ;;
-  night)    kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant
+  night)    # on: force Constant, remembering the schedule mode it replaced; off: put that mode back
+            N="--file kwinrc --group NightColor --key Mode"; M=$HOME/.cache/ouros-night-mode
+            if [ "$2" = true ]; then
+              m=$(kreadconfig6 $N); [ "$m" = Constant ] || printf '%s' "$m" > "$M"   # empty = KDE default
+              kwriteconfig6 $N Constant
+            elif [ -f "$M" ]; then
+              m=$(cat "$M"); if [ -n "$m" ]; then kwriteconfig6 $N "$m"; else kwriteconfig6 $N --delete; fi
+              rm -f "$M"
+            fi
             kwriteconfig6 --file kwinrc --group NightColor --key Active "$2"          # true|false
             qdbus6 org.kde.KWin /KWin reconfigure ;;
   search)   krunner >/dev/null 2>&1 & ;;
