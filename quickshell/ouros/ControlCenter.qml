@@ -151,6 +151,7 @@ SpringPopup {
             spacing: 8
             RoundButton { icon: "󰹑"; tip: "Screenshot"; onClicked: { cc.close(); Sys.act(["shot"]); } }
             Item { Layout.fillWidth: true }
+            RoundButton { icon: "󰂚"; tip: "Notifications"; onClicked: { cc.close(); Sys.notificationsRequested(); } }
             RoundButton { icon: "󰒓"; tip: "Our OS Settings"; onClicked: { cc.close(); Sys.settingsRequested(); } }
             RoundButton { icon: "󰌾"; tip: "Lock"; onClicked: { cc.close(); Sys.act(["lock"]); } }
             RoundButton { icon: "󰐥"; tip: "Power"; onClicked: { cc.close(); Sys.act(["power"]); } }

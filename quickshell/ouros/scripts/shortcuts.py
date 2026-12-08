@@ -43,6 +43,7 @@ results = [
     # Command Bar and Control Center
     bind("org.kde.krunner.desktop", "_launch", [META | SPACE, 0x08000000 | SPACE], "Launch", "KRunner"),
     bind("ouros-cc.desktop", "_launch", [META | ord("A")], "Launch", "Control Center"),
+    bind("ouros-notifications.desktop", "_launch", [META | ord("N")], "Launch", "Notifications"),
     # SSH desktop: Super+, minimize, Super+Shift+1..5 move window (both the digit and shifted-symbol forms)
     bind("kwin", "Window Minimize", [META | COMMA], "Minimize Window", "KWin"),
 ]

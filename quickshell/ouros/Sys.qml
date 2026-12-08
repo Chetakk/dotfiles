@@ -83,6 +83,7 @@ Singleton {
 
     signal ccToggleRequested()
     signal settingsRequested()
+    signal notificationsRequested()
 
     // apps, wallpaper and Plasma colours follow the bar's day/night
     readonly property bool dark: Theme.dark
