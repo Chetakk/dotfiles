@@ -16,7 +16,10 @@ link config/autostart/ouros-bar.desktop ~/.config/autostart/ouros-bar.desktop
 link config/starship.toml            ~/.config/starship.toml
 link config/Code/User/keybindings.json ~/.config/Code/User/keybindings.json
 link bashrc                          ~/.bashrc
+link zshrc                           ~/.zshrc
+link config/ghostty                  ~/.config/ghostty
 for f in "$D"/applications/*.desktop; do link "applications/$(basename "$f")" ~/.local/share/applications/"$(basename "$f")"; done
+link kwin/ouros-hide-plasma-osd       ~/.local/share/kwin/scripts/ouros-hide-plasma-osd
 for f in "$D"/bin/*; do link "bin/$(basename "$f")" ~/.local/bin/"$(basename "$f")"; done
 
 echo "linked. Not in this repo (install separately): quickshell + starship binaries in ~/.local/bin, the KDE Glass effect (setup/kde-glass-setup.sh)."
