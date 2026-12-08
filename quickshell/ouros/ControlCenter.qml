@@ -144,6 +144,59 @@ SpringPopup {
             }
         }
 
+        // power mode (power-profiles-daemon) and, on a laptop, battery level and time left
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: powerCol.implicitHeight + 20
+            radius: 16
+            color: Theme.tile
+            ColumnLayout {
+                id: powerCol
+                anchors { fill: parent; margins: 10 }
+                spacing: 8
+                RowLayout {
+                    visible: Sys.hasBattery
+                    Layout.fillWidth: true
+                    Glyph { icon: Sys.charging ? "󰂄" : Sys.batPct > 60 ? "󰁹" : Sys.batPct > 25 ? "󰁾" : "󰁻"; font.pixelSize: 18 }
+                    Label { text: Sys.batPct + "%"; font.weight: Font.DemiBold }
+                    Label { text: Sys.batTime || (Sys.charging ? "Charging" : ""); color: Theme.muted; Layout.fillWidth: true; font.weight: Font.Normal }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Repeater {
+                        model: [
+                            { m: 0, icon: "󰌪", name: "Saver" },
+                            { m: 1, icon: "󰾅", name: "Balanced" },
+                            { m: 2, icon: "󰓅", name: "Performance" }
+                        ].filter(x => x.m !== 2 || Sys.hasPerformance)
+                        Rectangle {
+                            id: pm
+                            required property var modelData
+                            readonly property bool cur: Sys.powerMode === modelData.m
+                            Layout.fillWidth: true
+                            implicitHeight: 36
+                            radius: 12
+                            color: cur ? Theme.accent : pmm.containsMouse ? Theme.off : "transparent"
+                            Behavior on color { ColorAnimation { duration: 180 } }
+                            scale: pmm.pressed ? 0.95 : 1
+                            Behavior on scale { SpringAnimation { spring: 6; damping: 0.4 } }
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 6
+                                Glyph { icon: pm.modelData.icon; font.pixelSize: 14; color: pm.cur ? "white" : Theme.text; anchors.verticalCenter: parent.verticalCenter }
+                                Label { text: pm.modelData.name; font.pixelSize: 12; color: pm.cur ? "white" : Theme.text; anchors.verticalCenter: parent.verticalCenter }
+                            }
+                            MouseArea { id: pmm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Sys.setPowerMode(pm.modelData.m) }
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: "Power mode " + modelData.name
+                            Accessible.checked: cur
+                        }
+                    }
+                }
+            }
+        }
+
         MediaCard { Layout.fillWidth: true; visible: Sys.player !== null }
 
         RowLayout {
