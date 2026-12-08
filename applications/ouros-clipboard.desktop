@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Clipboard
+Comment=Open the Our OS clipboard history
+Exec=/home/chetak/.local/bin/qs -c ouros ipc call clipboard toggle
+Icon=edit-paste
+NoDisplay=true
+X-KDE-GlobalAccel-CommandShortcut=true

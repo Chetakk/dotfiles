@@ -46,6 +46,9 @@ results = [
     bind("ouros-launcher.desktop", "_launch", [META | SPACE], "Launch", "Command Bar"),
     bind("ouros-cc.desktop", "_launch", [META | ord("A")], "Launch", "Control Center"),
     bind("ouros-notifications.desktop", "_launch", [META | ord("N")], "Launch", "Notifications"),
+    # Super+V: our clipboard history (Plasma's Klipper isn't running in this look)
+    bind("plasmashell", "show-on-mouse-pos", [], "Show Clipboard Items at Mouse Position"),
+    bind("ouros-clipboard.desktop", "_launch", [META | ord("V")], "Launch", "Clipboard"),
     # SSH desktop: Super+, minimize, Super+Shift+1..5 move window (both the digit and shifted-symbol forms)
     bind("kwin", "Window Minimize", [META | COMMA], "Minimize Window", "KWin"),
 ]

@@ -7,6 +7,11 @@ Scope {
     Notifications { id: notifs }
     Osd {}
     Launcher { id: launcher }
+    Clipboard { id: clip }
+    IpcHandler {
+        target: "clipboard"
+        function toggle(): void { clip.toggle(); }
+    }
     IpcHandler {
         target: "launcher"
         function toggle(): void { launcher.toggle(); }
