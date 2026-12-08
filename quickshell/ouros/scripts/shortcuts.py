@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Set the ouros shortcuts live in KWin's shortcut service (kglobalaccel), which also saves them.
+Editing kglobalshortcutsrc directly doesn't stick on Wayland: KWin hosts kglobalaccel and overwrites
+the file from memory. Safe to run repeatedly."""
+import warnings
+warnings.simplefilter("ignore")
+import os, subprocess
+from gi.repository import Gio, GLib
+
+META, SHIFT, CTRL = 0x10000000, 0x02000000, 0x04000000
+KEY_META, SPACE, COMMA = 0x01000022, 0x20, 0x2C
+SHIFTED = "!@#$%"   # what Shift+1..5 produce on a US layout; KWin may see either form
+
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+
+
+def call(method, args, rtype=None):
+    return bus.call_sync("org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel", method,
+                         args, rtype, Gio.DBusCallFlags.NONE, 3000)
+
+
+def current(comp, action):
+    return call("shortcut", GLib.Variant("(as)", ([comp, action, "", ""],)), GLib.VariantType("(ai)")).unpack()[0]
+
+
+def bind(comp, action, keys, friendly="", comp_friendly=""):
+    aid = [comp, action, comp_friendly or comp, friendly or action]
+    call("doRegister", GLib.Variant("(as)", (aid,)))
+    call("setForeignShortcutKeys", GLib.Variant("(asa(ai))", (aid, [([k, 0, 0, 0],) for k in keys])))
+    got = current(comp, action)
+    ok = all(k in got for k in keys)
+    print(f"{'ok ' if ok else 'BAD'} {comp} / {action}: {[hex(k) for k in got]}")
+    return ok
+
+
+results = [
+    # free keys we want: Super+A (Plasma "next activity", unused) and Super+, (Krohnkite "focus previous")
+    bind("plasmashell", "next activity", [], "Walk through activities"),
+    bind("kwin", "KrohnkiteFocusPrev", [], "Krohnkite: Focus Previous", "KWin"),
+    # Super pressed alone -> Overview (Plasma's launcher had it, and there is no launcher in this look)
+    bind("plasmashell", "activate application launcher", [0x09000030], "Activate Application Launcher"),  # Alt+F1 only
+    bind("kwin", "Overview", [META | ord("W"), KEY_META], "Toggle Overview", "KWin"),
+    # Command Bar and Control Center
+    bind("org.kde.krunner.desktop", "_launch", [META | SPACE, 0x08000000 | SPACE], "Launch", "KRunner"),
+    bind("ouros-cc.desktop", "_launch", [META | ord("A")], "Launch", "Control Center"),
+    # SSH desktop: Super+, minimize, Super+Shift+1..5 move window (both the digit and shifted-symbol forms)
+    bind("kwin", "Window Minimize", [META | COMMA], "Minimize Window", "KWin"),
+]
+for n in range(1, 6):
+    results.append(bind("kwin", f"Window to Desktop {n}",
+                        [META | SHIFT | ord(str(n)), META | SHIFT | ord(SHIFTED[n - 1])],
+                        f"Window to Desktop {n}", "KWin"))
+# Super+T and the default terminal go to Ghostty once it is installed (Konsole until then)
+if os.path.exists("/usr/share/applications/com.mitchellh.ghostty.desktop"):
+    results.append(bind("org.kde.konsole.desktop", "_launch", [], "Launch", "Konsole"))
+    results.append(bind("com.mitchellh.ghostty.desktop", "_launch", [META | ord("T")], "Launch", "Ghostty"))
+    for k, v in (("TerminalApplication", "ghostty"), ("TerminalService", "com.mitchellh.ghostty.desktop")):
+        subprocess.run(["kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", k, v])
+raise SystemExit(0 if all(results) else 1)

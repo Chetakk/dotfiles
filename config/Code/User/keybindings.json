@@ -1,0 +1,22 @@
+[
+  {
+    "key": "ctrl+i",
+    "command": "-editor.action.triggerSuggest"
+  },
+  {
+    "key": "ctrl+i",
+    "command": "-inlineChat.start"
+  },
+  {
+    "key": "ctrl+i",
+    "command": "-workbench.action.terminal.chat.start"
+  },
+  {
+    "key": "ctrl+i",
+    "command": "claude-vscode.editor.open"
+  },
+  {
+    "key": "ctrl+shift+alt+v",
+    "command": "claude-vscode.toggleDictation"
+  }
+]

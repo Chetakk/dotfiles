@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Our OS bar
+Comment=Starts the Quickshell top bar when the ouros look is active
+Exec=/home/chetak/.local/bin/ouros-bar-autostart
+X-KDE-autostart-phase=2

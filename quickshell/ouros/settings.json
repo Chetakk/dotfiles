@@ -1,0 +1,8 @@
+{
+    "accent": "#4fb3a9",
+    "buttons": "hidden",
+    "dock": "always",
+    "glass": 15,
+    "theme": "auto",
+    "tiling": true
+}

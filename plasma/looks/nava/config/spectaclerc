@@ -1,0 +1,9 @@
+[General]
+clipboardGroup=PostScreenshotCopyImage
+
+[ImageSave]
+lastImageSaveLocation=file:///tmp/claude-1000/s/562177492939/scratchpad/d4.png
+translatedScreenshotsFolder=Screenshots
+
+[VideoSave]
+translatedScreencastsFolder=Screencasts

@@ -1,0 +1,5 @@
+#!/bin/sh
+# At login: start the Quickshell bar only if the ouros look is the active one.
+[ "$(cat "$HOME/.local/share/plasma-looks/.active" 2>/dev/null)" = ouros ] || exit 0
+python3 -I "$HOME/.config/quickshell/ouros/scripts/shortcuts.py" >/dev/null 2>&1
+exec "$HOME/.local/bin/qs" -c ouros

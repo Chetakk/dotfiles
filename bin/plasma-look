@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Save or switch whole Plasma looks (panels, theme, effects, shortcuts, terminal).
+#   plasma-look save NAME    plasma-look load NAME    plasma-look list
+set -euo pipefail
+DIR=~/.local/share/plasma-looks
+FILES=(kwinrc kdeglobals kglobalshortcutsrc plasmashellrc plasma-org.kde.plasma.desktop-appletsrc
+       kcminputrc konsolerc spectaclerc glassrc breezerc plasmarc)
+cmd=${1:-list}; name=${2:-}
+
+case $cmd in
+  save)
+    [ -n "$name" ] || { echo "usage: plasma-look save NAME"; exit 1; }
+    d=$DIR/$name; rm -rf "$d"; mkdir -p "$d/config" "$d/konsole"
+    for f in "${FILES[@]}"; do [ -e ~/.config/$f ] && cp -a ~/.config/$f "$d/config/"; done
+    cp -a ~/.local/share/konsole/. "$d/konsole/" 2>/dev/null || true
+    [ -x "$DIR/.hooks/$name" ] && cp -a "$DIR/.hooks/$name" "$d/on-load"
+    echo "saved look '$name' -> $d" ;;
+  load)
+    d=$DIR/$name; [ -d "$d/config" ] || { echo "no look '$name' (try: plasma-look list)"; exit 1; }
+    systemctl --user stop plasma-kglobalaccel.service   # it rewrites shortcuts from memory otherwise
+    cp -a "$d/config/." ~/.config/
+    cp -a "$d/konsole/." ~/.local/share/konsole/ 2>/dev/null || true
+    systemctl --user start plasma-kglobalaccel.service
+    systemctl --user restart plasma-plasmashell.service
+    qdbus6 org.kde.KWin /KWin reconfigure
+    echo "$name" > "$DIR/.active"
+    # a look may bring its own bar (ouros: Quickshell); every other look stops it
+    if [ -x "$d/on-load" ]; then "$d/on-load"; else pkill -x qs; pkill -x quickshell; true; fi
+    echo "loaded look '$name' (log out and in if an effect looks stale)" ;;
+  list) ls -1 "$DIR" 2>/dev/null || echo "(no saved looks)" ;;
+  *) echo "usage: plasma-look save|load NAME | list"; exit 1 ;;
+esac

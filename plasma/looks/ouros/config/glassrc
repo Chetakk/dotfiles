@@ -1,0 +1,11 @@
+[Style]
+DolphinSidebarOpacity=60
+MenuBarOpacity=70
+MenuOpacity=80
+TabBarOpacity=70
+ToolBarOpacity=70
+TransparentDolphinView=true
+
+[Windeco]
+CornerRadius=12
+TitleAlignment=AlignCenter
