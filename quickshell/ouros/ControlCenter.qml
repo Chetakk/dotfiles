@@ -104,7 +104,7 @@ SpringPopup {
                 on: Sys.btOn
                 details: true
                 onOpened: cc.page = "bt"
-                onToggled: { Sys.st = Object.assign({}, Sys.st, { bt: on ? "no" : "yes" }); Sys.act(["bt", on ? "off" : "on"]); }
+                onToggled: Sys.setBt(!on)
             }
             Tile {
                 icon: "󰂛"; title: "Focus"; sub: on ? "Notifications silenced" : "Off"

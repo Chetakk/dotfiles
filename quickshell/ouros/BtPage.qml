@@ -46,7 +46,7 @@ ColumnLayout {
         Label { text: "Bluetooth"; font.pixelSize: 16; font.weight: Font.DemiBold; Layout.fillWidth: true }
         LiquidSwitch {
             on: Sys.btOn
-            onToggled: { Sys.st = Object.assign({}, Sys.st, { bt: on ? "no" : "yes" }); Sys.act(["bt", on ? "off" : "on"]); }
+            onToggled: Sys.setBt(!on)
         }
     }
 

@@ -4,8 +4,11 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
+import Quickshell.Bluetooth
 
-// System state from scripts/status.sh and ws-watch.sh; actions through scripts/act.sh.
+// System state: Bluetooth, battery, power mode and audio come live from Quickshell services;
+// Wi-Fi/brightness/Focus/Night light from scripts/status.sh (re-read when NetworkManager reports a change); actions through scripts/act.sh.
 Singleton {
     id: s
     readonly property string dir: Quickshell.shellDir + "/scripts"
@@ -13,8 +16,23 @@ Singleton {
     property bool fast: false          // poll faster while the Control Center is open
 
     readonly property bool wifiOn: st.wifi === "enabled"
-    readonly property bool btOn: st.bt === "yes"
-    readonly property bool hasBattery: (st.bat || "") !== ""
+    readonly property var btAdapter: Bluetooth.defaultAdapter
+    readonly property bool btOn: btAdapter?.enabled ?? false
+    function setBt(on) { if (btAdapter) btAdapter.enabled = on; }
+    readonly property var battery: UPower.displayDevice
+    readonly property bool hasBattery: battery?.isLaptopBattery ?? false
+    readonly property int batPct: Math.round((battery?.percentage ?? 0) * 100)
+    readonly property bool charging: !(UPower.onBattery ?? true)
+    readonly property string batTime: {          // "2 h 10 min left" / "40 min to full" / ""
+        const t = charging ? (battery?.timeToFull ?? 0) : (battery?.timeToEmpty ?? 0);
+        if (!hasBattery || t <= 0) return "";
+        const h = Math.floor(t / 3600), m = Math.round(t % 3600 / 60);
+        return (h ? h + " h " : "") + m + " min " + (charging ? "to full" : "left");
+    }
+    // power mode: 0 power saver, 1 balanced, 2 performance (PowerProfile enum order)
+    readonly property int powerMode: PowerProfiles.profile
+    readonly property bool hasPerformance: PowerProfiles.hasPerformanceProfile
+    function setPowerMode(m) { PowerProfiles.profile = m; }
     readonly property real brightness: +st.brmax > 0 ? +st.br / +st.brmax : -1
     readonly property bool dndOn: {
         const p = (st.dnd || "").split(",").map(Number);
@@ -42,8 +60,14 @@ Singleton {
             }
         }
     }
-    Timer { interval: s.fast ? 2000 : 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: poll.running = true }
+    // only Wi-Fi name, brightness, Focus and Night light are polled now, and slowly
+    Timer { interval: s.fast ? 3000 : 30000; running: true; repeat: true; triggeredOnStart: true; onTriggered: poll.running = true }
     Timer { id: refresh; interval: 700; onTriggered: poll.running = true }
+    Process {   // NetworkManager change -> re-read at once instead of waiting for the poll
+        running: true
+        command: ["nmcli", "monitor"]
+        stdout: SplitParser { onRead: _ => refresh.restart() }
+    }
 
     // media: the playing player, else the first one
     readonly property var players: Mpris.players.values
