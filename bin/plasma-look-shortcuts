@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Apply the shortcuts in a saved kglobalshortcutsrc to the running session.
+
+On Wayland KWin hosts the shortcut service and rewrites kglobalshortcutsrc from memory,
+so copying the file does nothing; this sets each action's keys over D-Bus instead.
+  plasma-look-shortcuts FILE     apply FILE (only actions KWin already knows; others are listed)
+  plasma-look-shortcuts --check  self-check: decode the live file and compare with KWin's keys
+"""
+import os
+import sys
+import warnings
+warnings.simplefilter("ignore")
+from gi.repository import Gio, GLib
+
+MODS = {"Meta": 0x10000000, "Ctrl": 0x04000000, "Alt": 0x08000000, "Shift": 0x02000000, "Num": 0x20000000}
+NAMED = {
+    "Esc": 0x01000000, "Tab": 0x01000001, "Backtab": 0x01000002, "Backspace": 0x01000003,
+    "Return": 0x01000004, "Enter": 0x01000005, "Ins": 0x01000006, "Del": 0x01000007,
+    "Pause": 0x01000008, "Print": 0x01000009, "SysReq": 0x0100000a, "Home": 0x01000010,
+    "End": 0x01000011, "Left": 0x01000012, "Up": 0x01000013, "Right": 0x01000014,
+    "Down": 0x01000015, "PgUp": 0x01000016, "PgDown": 0x01000017, "Space": 0x20,
+    "Volume Down": 0x01000070, "Volume Mute": 0x01000071, "Volume Up": 0x01000072,
+    "Media Play": 0x01000080, "Media Stop": 0x01000081, "Media Previous": 0x01000082,
+    "Media Next": 0x01000083, "Media Record": 0x01000084, "Media Pause": 0x01000085,
+    "Toggle Media Play/Pause": 0x01000086,
+    "Monitor Brightness Up": 0x010000b2, "Monitor Brightness Down": 0x010000b3,
+    "Keyboard Light On/Off": 0x010000b4, "Keyboard Brightness Up": 0x010000b5,
+    "Keyboard Brightness Down": 0x010000b6, "Power Off": 0x010000b7, "Screensaver": 0x010000ba,
+    "Sleep": 0x01020004, "Hibernate": 0x01000108, "Power Down": 0x0100010b,
+    "Battery": 0x010000fe, "Media Rewind": 0x010000c5, "Media Fast Forward": 0x01000102,
+    "Microphone Mute": 0x01000113, "Microphone Volume Up": 0x0100011d, "Microphone Volume Down": 0x0100011e,
+    "Shift": 0x01000020, "Ctrl": 0x01000021, "Meta": 0x01000022, "Alt": 0x01000023,   # pressed alone
+}   # codes from Qt's qnamespace.h (Qt::Key); --check compares them with KWin's
+NAMED.update({f"F{n}": 0x01000030 + n - 1 for n in range(1, 36)})
+
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+
+
+def call(method, args, rtype=None):
+    return bus.call_sync("org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel", method,
+                         args, rtype, Gio.DBusCallFlags.NONE, 3000)
+
+
+def key_code(s):
+    """'Meta+Shift+S' -> Qt key code; None for a name not in the table."""
+    code = 0
+    while True:
+        mod = next((m for m in MODS if s.startswith(m + "+") and len(s) > len(m) + 1), None)
+        if not mod:
+            break
+        code |= MODS[mod]
+        s = s[len(mod) + 1:]
+    if s in NAMED:
+        return code | NAMED[s]
+    if len(s) == 1:
+        return code | ord(s.upper())
+    return None
+
+
+def unescape(v):
+    """KConfig escapes (\\\\, \\t, \\s ...) in a raw value."""
+    out, i = [], 0
+    while i < len(v):
+        if v[i] == "\\" and i + 1 < len(v):
+            # \, and \; stay escaped for the list split, as KConfig does
+            out.append({"t": "\t", "s": " ", "n": "\n", "r": "\r", ",": "\\,", ";": "\\;"}.get(v[i + 1], v[i + 1]))
+            i += 2
+        else:
+            out.append(v[i])
+            i += 1
+    return "".join(out)
+
+
+def first_field(v):
+    """First entry of a KConfig list ('a\\,b,c' -> 'a,b')."""
+    out, i = [], 0
+    while i < len(v):
+        if v[i] == "\\" and i + 1 < len(v):
+            out.append(v[i + 1])
+            i += 2
+        elif v[i] == ",":
+            break
+        else:
+            out.append(v[i])
+            i += 1
+    return "".join(out)
+
+
+def entries(path):
+    """Yield (component, action, active-key strings) from a kglobalshortcutsrc."""
+    comp = None
+    for line in open(path, encoding="utf-8"):
+        line = line.rstrip("\n")
+        if line.startswith("["):
+            parts = line.strip("[]").split("][")
+            comp = parts[-1]            # [kwin] -> kwin, [services][x.desktop] -> x.desktop
+            continue
+        if not comp or "=" not in line or line.startswith("_k_friendly_name"):
+            continue
+        action, raw = line.split("=", 1)
+        active = first_field(unescape(raw))
+        keys = [k for k in active.split("\t") if k and k != "none"]
+        yield comp, action, keys
+
+
+def current(comp, action):
+    return call("shortcut", GLib.Variant("(as)", ([comp, action, "", ""],)), GLib.VariantType("(ai)")).unpack()[0]
+
+
+def known(comp):
+    try:
+        acts = call("allActionsForComponent", GLib.Variant("(as)", ([comp, "", "", ""],)),
+                    GLib.VariantType("(aas)")).unpack()[0]
+    except GLib.Error:
+        return set()
+    return {a[1] for a in acts}
+
+
+def apply(path):
+    changed, unknown_keys, unknown_actions, cache = 0, [], [], {}
+    for comp, action, keys in entries(path):
+        if comp not in cache:
+            cache[comp] = known(comp)
+        if action not in cache[comp]:
+            unknown_actions.append(f"{comp}/{action}")
+            continue
+        codes = [key_code(k) for k in keys]
+        if None in codes:
+            unknown_keys.append(f"{comp}/{action}: {keys}")
+            continue
+        if sorted(c for c in current(comp, action) if c) == sorted(codes):
+            continue
+        aid = [comp, action, "", ""]
+        call("setForeignShortcutKeys", GLib.Variant("(asa(ai))", (aid, [([c, 0, 0, 0],) for c in codes])))
+        changed += 1
+    print(f"shortcuts: {changed} changed")
+    if unknown_keys:
+        print("  skipped, key names this script doesn't know (set them in System Settings):", *unknown_keys, sep="\n    ")
+    if unknown_actions:
+        print(f"  skipped {len(unknown_actions)} action(s) not registered in this session")
+
+
+def check():
+    """The live file and KWin agree (KWin wrote it), so every decoded key must match KWin's code."""
+    bad, n = [], 0
+    for comp, action, keys in entries(os.path.expanduser("~/.config/kglobalshortcutsrc")):
+        live = sorted(c for c in current(comp, action) if c)
+        if not live and not keys:
+            continue
+        n += 1
+        codes = [key_code(k) for k in keys]
+        if sorted(c for c in codes if c is not None) != live or None in codes:
+            bad.append(f"{comp}/{action}: file {keys} -> {[hex(c) if c else c for c in codes]}, KWin {[hex(c) for c in live]}")
+    print(f"checked {n} shortcuts, {len(bad)} mismatched", *bad, sep="\n  ")
+    return not bad
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        raise SystemExit(0 if check() else 1)
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    apply(sys.argv[1])

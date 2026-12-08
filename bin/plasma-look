@@ -17,15 +17,15 @@ case $cmd in
     echo "saved look '$name' -> $d" ;;
   load)
     d=$DIR/$name; [ -d "$d/config" ] || { echo "no look '$name' (try: plasma-look list)"; exit 1; }
-    systemctl --user stop plasma-kglobalaccel.service   # it rewrites shortcuts from memory otherwise
     cp -a "$d/config/." ~/.config/
     cp -a "$d/konsole/." ~/.local/share/konsole/ 2>/dev/null || true
-    systemctl --user start plasma-kglobalaccel.service
+    # KWin hosts the shortcut service on Wayland and rewrites the copied file from memory: set them over D-Bus
+    "$(dirname "$(readlink -f "$0")")/plasma-look-shortcuts" "$d/config/kglobalshortcutsrc" || echo "shortcuts not applied"
     systemctl --user restart plasma-plasmashell.service
     qdbus6 org.kde.KWin /KWin reconfigure
     echo "$name" > "$DIR/.active"
     # a look may bring its own bar (ouros: Quickshell); every other look stops it
-    if [ -x "$d/on-load" ]; then "$d/on-load"; else pkill -x qs; pkill -x quickshell; true; fi
+    if [ -x "$d/on-load" ]; then "$d/on-load"; else pkill -x qs || true; pkill -x quickshell || true; fi   # set -e: pkill fails when nothing runs
     echo "loaded look '$name' (log out and in if an effect looks stale)" ;;
   list) ls -1 "$DIR" 2>/dev/null || echo "(no saved looks)" ;;
   *) echo "usage: plasma-look save|load NAME | list"; exit 1 ;;
