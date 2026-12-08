@@ -24,6 +24,6 @@ case "$1" in
             fi
             kwriteconfig6 --file kwinrc --group NightColor --key Active "$2"          # true|false
             qdbus6 org.kde.KWin /KWin reconfigure ;;
-  search)   krunner >/dev/null 2>&1 & ;;
+  search)   "$HOME/.local/bin/qs" -c ouros ipc call launcher toggle ;;   # the glass Command Bar
   *)        echo "unknown action: $1" >&2; exit 1 ;;
 esac

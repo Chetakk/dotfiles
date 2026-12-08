@@ -162,7 +162,7 @@ Scope {
         Rectangle {
             anchors.fill: parent
             radius: 20
-            color: Theme.panel
+            color: Theme.sheet
             border.color: Theme.line
             border.width: 1
             focus: true

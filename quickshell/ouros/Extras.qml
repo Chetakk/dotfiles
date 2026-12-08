@@ -6,6 +6,11 @@ import Quickshell.Io
 Scope {
     Notifications { id: notifs }
     Osd {}
+    Launcher { id: launcher }
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { launcher.toggle(); }
+    }
     IpcHandler {
         target: "notifications"
         function toggle(): void { notifs.toggleHistory(); }

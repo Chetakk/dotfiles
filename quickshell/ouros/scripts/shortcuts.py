@@ -41,7 +41,9 @@ results = [
     bind("plasmashell", "activate application launcher", [0x09000030], "Activate Application Launcher"),  # Alt+F1 only
     bind("kwin", "Overview", [META | ord("W"), KEY_META], "Toggle Overview", "KWin"),
     # Command Bar and Control Center
-    bind("org.kde.krunner.desktop", "_launch", [META | SPACE, 0x08000000 | SPACE], "Launch", "KRunner"),
+    # Super+Space: the glass Command Bar; Alt+Space keeps KRunner for files, settings and web search
+    bind("org.kde.krunner.desktop", "_launch", [0x08000000 | SPACE], "Launch", "KRunner"),
+    bind("ouros-launcher.desktop", "_launch", [META | SPACE], "Launch", "Command Bar"),
     bind("ouros-cc.desktop", "_launch", [META | ord("A")], "Launch", "Control Center"),
     bind("ouros-notifications.desktop", "_launch", [META | ord("N")], "Launch", "Notifications"),
     # SSH desktop: Super+, minimize, Super+Shift+1..5 move window (both the digit and shifted-symbol forms)
