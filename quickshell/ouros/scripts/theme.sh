@@ -10,5 +10,10 @@ for f in "$W/$choice-$1".*; do [ -e "$f" ] && wp=${f##*/}; done
 [ "$(kreadconfig6 --group General --key ColorScheme)" = "$cs" ] || plasma-apply-colorscheme "$cs" ${2:+--accent-color "$2"} >/dev/null 2>&1
 [ "$(kreadconfig6 --file plasmarc --group Theme --key name)" = "$pt" ] || plasma-apply-desktoptheme "$pt" >/dev/null 2>&1
 state=$HOME/.cache/ouros-wallpaper
-[ "$(cat "$state" 2>/dev/null)" = "$wp" ] || { plasma-apply-wallpaperimage "$W/$wp" >/dev/null 2>&1 && echo "$wp" > "$state"; }
+[ "$(cat "$state" 2>/dev/null)" = "$wp" ] || { plasma-apply-wallpaperimage "$W/$wp" >/dev/null 2>&1 && echo "$wp" > "$state"
+  # KDE's lock screen (the only locker KWin allows) shows the same picture, with the clock and media controls
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$W/$wp"
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --group LnF --group General --key alwaysShowClock true
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --group LnF --group General --key showMediaControls true; }
 gsettings set org.gnome.desktop.interface color-scheme "$gs"
