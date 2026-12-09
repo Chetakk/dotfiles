@@ -27,7 +27,9 @@ SpringPopup {
         radius: 16
         color: on ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.20) : Theme.tile
         Behavior on color { ColorAnimation { duration: 200 } }
-        MouseArea {   // the tile body (no press-shrink: the user found it odd): open details if it has them, else toggle
+        scale: tm.pressed ? 0.97 : 1
+        Behavior on scale { SpringAnimation { spring: 6; damping: 0.4 } }
+        MouseArea {   // the tile body: open details if it has them, else toggle
             id: tm
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
