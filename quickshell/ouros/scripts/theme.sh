@@ -1,8 +1,12 @@
 #!/bin/sh
-# theme.sh dark|light [#accent]: Plasma colours, Plasma style, wallpaper and the system light/dark hint (Chrome, GTK) follow the bar.
+# theme.sh dark|light [#accent] [wallpaper]: Plasma colours, Plasma style, wallpaper and the system light/dark hint (Chrome, GTK) follow the bar.
 W=$HOME/Pictures/Wallpapers
-if [ "$1" = dark ]; then cs=GlassDark; pt=breeze-dark; wp=nava-dark.png; gs=prefer-dark
-else                     cs=GlassLight; pt=breeze-light; wp=nava-light.png; gs=prefer-light; fi
+if [ "$1" = dark ]; then cs=GlassDark; pt=breeze-dark; gs=prefer-dark
+else                     cs=GlassLight; pt=breeze-light; gs=prefer-light; fi
+# wallpaper: a day/night pair (<name>-dark.* / <name>-light.*) follows the theme; any other file is used as is
+choice=${3:-nava}; wp=nava-$1.png
+for f in "$W/$choice-$1".*; do [ -e "$f" ] && wp=${f##*/}; done
+[ -f "$W/$choice" ] && wp=$choice
 [ "$(kreadconfig6 --group General --key ColorScheme)" = "$cs" ] || plasma-apply-colorscheme "$cs" ${2:+--accent-color "$2"} >/dev/null 2>&1
 [ "$(kreadconfig6 --file plasmarc --group Theme --key name)" = "$pt" ] || plasma-apply-desktoptheme "$pt" >/dev/null 2>&1
 state=$HOME/.cache/ouros-wallpaper

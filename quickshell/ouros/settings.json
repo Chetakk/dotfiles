@@ -4,5 +4,6 @@
     "dock": "always",
     "glass": 15,
     "theme": "auto",
-    "tiling": true
+    "tiling": true,
+    "wallpaper": "nava"
 }

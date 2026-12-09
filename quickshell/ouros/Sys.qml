@@ -88,7 +88,8 @@ Singleton {
     // apps, wallpaper and Plasma colours follow the bar's day/night
     readonly property bool dark: Theme.dark
     onDarkChanged: applyTheme()
-    function applyTheme() { Quickshell.execDetached([dir + "/theme.sh", dark ? "dark" : "light", Settings.accent]); }
+    function applyTheme() { Quickshell.execDetached([dir + "/theme.sh", dark ? "dark" : "light", Settings.accent, Settings.wallpaper]); }
+    Connections { target: Settings; function onWallpaperChanged() { if (Settings.loaded) s.applyTheme(); } }
     Timer { running: true; interval: 500; onTriggered: s.applyTheme() }
 
     // workspaces

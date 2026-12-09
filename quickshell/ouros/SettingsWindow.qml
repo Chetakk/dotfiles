@@ -4,10 +4,16 @@ import Quickshell
 import Quickshell.Io
 
 // "Our OS Settings": every choice from the picker, changeable live. Saved in settings.json.
-FloatingWindow {
+// The window is created fresh on each open: a FloatingWindow closed by the compositor (Super+Q) can't be shown again.
+Scope {
+    id: root
+    property bool visible: false
+    LazyLoader {
+    active: root.visible
+    FloatingWindow {
     id: win
     title: "Our OS Settings"
-    visible: false
+    visible: true
     implicitWidth: 520
     implicitHeight: 760
     color: Theme.dark ? "#161824" : "#f3f4fa"
@@ -15,7 +21,27 @@ FloatingWindow {
     // icon packs to choose from (cached by scripts/icon-previews.py) and the one in use
     property var packs: []
     property string currentIcons: ""
-    onVisibleChanged: if (visible) { packReader.running = true; curReader.running = true; }
+    onVisibleChanged: if (!visible) root.visible = false
+    Component.onCompleted: { packReader.running = true; curReader.running = true; wallReader.running = true; }
+    // wallpapers in ~/Pictures/Wallpapers: <name>-dark/-light pairs become one day/night choice
+    property var walls: []
+    Process {
+        id: wallReader
+        command: ["sh", "-c", "ls -1 \"$HOME/Pictures/Wallpapers\" | grep -iE '\\.(png|jpe?g|webp)$'"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const dir = Quickshell.env("HOME") + "/Pictures/Wallpapers/", out = [], seen = {};
+                for (const f of text.trim().split("\n").filter(l => l)) {
+                    const m = f.match(/^(.*)-(dark|light)\.[a-z]+$/i);
+                    const id = m ? m[1] : f;
+                    if (seen[id]) { if (m && m[2] === (Theme.dark ? "dark" : "light")) seen[id].thumb = dir + f; continue; }
+                    seen[id] = { id: id, name: (m ? m[1] + " · day/night" : f.replace(/\.[a-z]+$/i, "")).replace(/[-_]/g, " "), thumb: dir + f };
+                    out.push(seen[id]);
+                }
+                win.walls = out;
+            }
+        }
+    }
     Process {
         id: packReader
         command: ["sh", "-c", "cat \"$HOME/.cache/ouros-icon-previews.jsonl\" 2>/dev/null || python3 -I " + Quickshell.shellDir + "/scripts/icon-previews.py | tee \"$HOME/.cache/ouros-icon-previews.jsonl\""]
@@ -109,6 +135,43 @@ FloatingWindow {
                     onMoved: v => Settings.glass = Math.round(v * 100)
                 }
                 Label { text: "Frosted"; color: Theme.muted; font.pixelSize: 12 }
+            }
+
+            Row2 {
+                Name { text: "Wallpaper" }
+                Label { text: "Add images to ~/Pictures/Wallpapers"; color: Theme.muted; font.pixelSize: 12; Layout.fillWidth: true }
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 10
+                Repeater {
+                    model: win.walls
+                    Column {
+                        id: wall
+                        required property var modelData
+                        readonly property bool on: Settings.wallpaper === modelData.id
+                        spacing: 4
+                        Rectangle {
+                            width: 142; height: 82; radius: 12
+                            color: Theme.tile
+                            border.width: wall.on ? 3 : 0
+                            border.color: Theme.accent
+                            Image {
+                                anchors { fill: parent; margins: wall.on ? 3 : 0 }
+                                source: "file://" + wall.modelData.thumb
+                                sourceSize: Qt.size(284, 164)
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                layer.enabled: true
+                            }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Settings.wallpaper = wall.modelData.id }
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: "Wallpaper " + wall.modelData.name
+                            Accessible.checked: wall.on
+                        }
+                        Label { text: wall.modelData.name; width: 142; font.pixelSize: 11; color: wall.on ? Theme.text : Theme.muted; horizontalAlignment: Text.AlignHCenter }
+                    }
+                }
             }
 
             Row2 {
@@ -212,5 +275,7 @@ FloatingWindow {
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Sys.act(["settings"]) }
             }
         }
+    }
+}
     }
 }

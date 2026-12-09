@@ -15,6 +15,7 @@ Singleton {
     property alias tiling: a.tiling
     property alias focusRing: a.focusRing
     property alias iconTheme: a.iconTheme
+    property alias wallpaper: a.wallpaper  // a day/night pair name ("nava") or an image file in ~/Pictures/Wallpapers
     property bool loaded: false
 
     FileView {
@@ -34,6 +35,7 @@ Singleton {
             property bool tiling: true
             property bool focusRing: true
             property string iconTheme: ""
+            property string wallpaper: "nava"
         }
     }
 
