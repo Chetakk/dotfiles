@@ -18,8 +18,11 @@ link config/Code/User/keybindings.json ~/.config/Code/User/keybindings.json
 link bashrc                          ~/.bashrc
 link zshrc                           ~/.zshrc
 link config/ghostty                  ~/.config/ghostty
+link config/tmux                     ~/.config/tmux
+link config/atuin                    ~/.config/atuin
 for f in "$D"/applications/*.desktop; do link "applications/$(basename "$f")" ~/.local/share/applications/"$(basename "$f")"; done
 link kwin/ouros-hide-plasma-osd       ~/.local/share/kwin/scripts/ouros-hide-plasma-osd
+link kwin/ouros-follow-window         ~/.local/share/kwin/scripts/ouros-follow-window
 for f in "$D"/bin/*; do link "bin/$(basename "$f")" ~/.local/bin/"$(basename "$f")"; done
 
 echo "linked. Not in this repo (install separately): quickshell + starship binaries in ~/.local/bin, the KDE Glass effect (setup/kde-glass-setup.sh)."

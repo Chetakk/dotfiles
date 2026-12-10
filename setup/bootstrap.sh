@@ -11,7 +11,8 @@ sudo apt-get update
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git cmake ninja-build g++ pkgconf \
   qt6-declarative-private-dev qt6-wayland-private-dev qt6-shadertools-dev spirv-tools libcli11-dev \
   wayland-protocols libwayland-dev libpipewire-0.3-dev libgbm-dev libpam0g-dev libjemalloc-dev libpolkit-agent-1-dev \
-  power-profiles-daemon python3-gi fonts-inter ghostty zsh tmux
+  power-profiles-daemon python3-gi fonts-inter ghostty zsh tmux \
+  zsh-autosuggestions zsh-syntax-highlighting fzf zoxide eza bat atuin wl-clipboard
 
 echo "==> 2/6 KDE Plasma, the Glass effect and icon packs"
 [ -d ~/src/kde-glass/kwin-effects-glass/build ] || bash "$D/setup/kde-glass-setup.sh"
@@ -33,8 +34,16 @@ if ! fc-list | grep -qi 'JetBrainsMono Nerd'; then
   fc-cache -f >/dev/null
 fi
 
-echo "==> 5/6 Link the dotfiles"
+echo "==> 5/6 Link the dotfiles, television (tv) and the tmux plugins"
 bash "$D/install.sh"
+if ! command -v tv >/dev/null; then
+  curl -fsSL https://github.com/alexpasmantier/television/releases/download/0.15.9/tv-0.15.9-x86_64-unknown-linux-musl.tar.gz \
+    | tar xz -C ~/.local/bin --strip-components=1 tv-0.15.9-x86_64-unknown-linux-musl/tv
+  ~/.local/bin/tv update-channels || true
+fi
+P=~/.local/share/tmux/plugins
+[ -d $P/tpm ] || git clone -q --depth 1 https://github.com/tmux-plugins/tpm $P/tpm
+$P/tpm/bin/install_plugins
 
 echo "==> 6/6 Switch to the ouros look (bar, dock, shortcuts, KWin scripts)"
 plasma-look load ouros || echo "Log in to a Plasma (Wayland) session first, then run: plasma-look load ouros"

@@ -31,7 +31,8 @@ ColumnLayout {
         stdout: StdioCollector { onStreamFinished: if (text.trim()) page.status = text.trim() }
         onExited: page.refresh()
     }
-    function run(args, msg) { status = msg; doer.args = args; doer.running = true; }
+    // one command at a time: a click during a scan or connect would be dropped while its message showed
+    function run(args, msg) { if (doer.running) return; status = msg; doer.args = args; doer.running = true; }
 
     function glyph(icon) {
         return icon.indexOf("headset") >= 0 || icon.indexOf("headphone") >= 0 ? "󰋋"

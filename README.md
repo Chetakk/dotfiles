@@ -43,7 +43,7 @@ The shortcuts are set live through KWin by `quickshell/ouros/scripts/shortcuts.p
 | `quickshell/ouros/settings.json` | Choices made in Our OS Settings (accent, glass, wallpaper, dock…) |
 | `quickshell/ouros/scripts/` | Small helpers the bar calls (status, Wi-Fi, Bluetooth, theme, shortcuts) |
 | `plasma/looks/` | Saved whole-desktop looks: `plasma-look list / load NAME / save NAME` |
-| `kwin/` | KWin scripts. `ouros-hide-plasma-osd` hides Plasma's volume pop-up so only ours shows |
+| `kwin/` | KWin scripts. `ouros-hide-plasma-osd` hides Plasma's volume pop-up so only ours shows; `ouros-follow-window` makes Super+Shift+1..5 move the window and switch to that desktop |
 | `applications/` | Hidden launchers that shortcuts call (`qs -c ouros ipc call …`) |
 | `bin/` | `plasma-look`, the bar's autostart and the wallpaper generators |
 | `config/`, `bashrc`, `zshrc` | starship, ghostty, tmux, VS Code keys, shells |

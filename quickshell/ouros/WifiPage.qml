@@ -36,7 +36,7 @@ ColumnLayout {
         stdout: StdioCollector { onStreamFinished: page.status = text.trim().split("\n").pop() }
         onExited: code => { page.busy = false; if (code === 0) page.openSsid = ""; page.refresh(); Sys.poke(); }
     }
-    function join(ssid, pw) { busy = true; status = "Connecting to " + ssid + "…"; joiner.ssid = ssid; joiner.pw = pw || ""; joiner.running = true; }
+    function join(ssid, pw) { if (busy) return; busy = true; status = "Connecting to " + ssid + "…"; joiner.ssid = ssid; joiner.pw = pw || ""; joiner.running = true; }
     function run(args) { Quickshell.execDetached([Sys.dir + "/wifi.sh"].concat(args)); later.restart(); }
     Timer { id: later; interval: 1200; onTriggered: { page.refresh(); Sys.poke(); } }
 

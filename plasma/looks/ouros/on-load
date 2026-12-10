@@ -3,5 +3,5 @@
 python3 -I /home/chetak/.config/quickshell/ouros/scripts/shortcuts.py >/dev/null 2>&1
 # the bar shows its own volume/brightness pop-up; hide plasmashell's
 kwriteconfig6 --file kwinrc --group Script-krohnkite --key floatingTitle "Our OS Settings"   # the tiler leaves it floating
-kwriteconfig6 --file kwinrc --group Plugins --key ouros-hide-plasma-osdEnabled true && qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1
+kwriteconfig6 --file kwinrc --group Plugins --key ouros-hide-plasma-osdEnabled true && kwriteconfig6 --file kwinrc --group Plugins --key ouros-follow-windowEnabled true && qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1
 { pgrep -x qs || pgrep -x quickshell; } >/dev/null || /home/chetak/.local/bin/qs -c ouros -d >/dev/null 2>&1

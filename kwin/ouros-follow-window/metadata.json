@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "ouros-follow-window",
+        "Name": "Our OS: move window and follow",
+        "Description": "Super+Shift+1..5 sends the active window to that desktop and switches there with it.",
+        "Version": "1.0",
+        "License": "MIT"
+    },
+    "X-Plasma-API": "javascript",
+    "KPackageStructure": "KWin/Script"
+}
