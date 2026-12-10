@@ -22,8 +22,30 @@ Singleton {
     }
     Timer { id: restart; interval: 2000; onTriggered: bridge.running = true }
 
-    // KWin's window search can raise a window by its id (switching desktop if needed)
-    function activate(id) {
-        Quickshell.execDetached(["qdbus6", "org.kde.KWin", "/WindowsRunner", "org.kde.krunner1.Run", "0_" + id, ""]);
+    // windows showing on an output's current desktop, and whether the focused one there is fullscreen
+    function shown(out) { return wins.filter(x => !x.min && (x.all || x.desk.indexOf(cur) >= 0) && (!x.out || x.out === out)); }
+    function fullOn(out) { return shown(out).some(x => x.active && x.full); }
+
+    // KWin's window search runs an action on a window by id: 0 raise (switching desktop if needed), 1 close
+    // (the app still asks about unsaved work), 2 minimize, 3 maximize, 4 fullscreen, 6 keep above; 2-6 toggle
+    function run(action, id) {
+        Quickshell.execDetached(["qdbus6", "org.kde.KWin", "/WindowsRunner", "org.kde.krunner1.Run", action + "_" + id, ""]);
     }
+    function activate(id) { run(0, id); }
+    function close(id) { run(1, id); }
+    function minimize(id) { run(2, id); }
+    function toDesktop(ids, n) {
+        Quickshell.execDetached(["python3", "-I", Quickshell.shellDir + "/scripts/windows.py", "move", String(n)].concat(ids));
+    }
+
+    // badges apps send (unread count, progress, attention), by desktop id
+    property var badges: ({})
+    Process {
+        id: badger
+        running: true
+        command: ["python3", "-I", Quickshell.shellDir + "/scripts/badges.py"]
+        stdout: SplitParser { onRead: l => { try { w.badges = JSON.parse(l); } catch (e) {} } }
+        onRunningChanged: if (!running) badgeRestart.start()
+    }
+    Timer { id: badgeRestart; interval: 2000; onTriggered: badger.running = true }
 }

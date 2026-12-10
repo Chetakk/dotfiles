@@ -55,18 +55,35 @@ ShellRoot {
                 screen: scr.modelData
                 side: 0
                 reserve: true
+                // what it shows, in order: playing media, the focused window, paused media, search
+                readonly property var win: Win.wins.find(x => x.active && !x.min &&
+                    (x.all || x.desk.indexOf(Win.cur) >= 0) && (!x.out || x.out === scr.modelData.name)) ?? null
+                readonly property string mode: Sys.player?.isPlaying ? "media" : win ? "window" : Sys.player ? "media" : "search"
                 onClicked: m => {
-                    if (!Sys.player) Sys.act(["search"]);
+                    if (mode !== "media") Sys.act(["search"]);
                     else if (m.button === Qt.MiddleButton) Sys.player.togglePlaying();
                     else mediaPop.toggle();
                 }
-                Glyph { icon: !Sys.player ? "󰍉" : Sys.player.isPlaying ? "󰏤" : "󰐊"; anchors.verticalCenter: parent.verticalCenter }
+                IconImage {
+                    visible: actPill.mode === "window"
+                    implicitSize: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: actPill.win ? Quickshell.iconPath((DesktopEntries.byId(actPill.win.app) ?? DesktopEntries.heuristicLookup(actPill.win.cls))?.icon ?? actPill.win.cls, "application-x-executable") : ""
+                }
+                Glyph {
+                    visible: actPill.mode !== "window"
+                    icon: actPill.mode === "search" ? "󰍉" : Sys.player?.isPlaying ? "󰏤" : "󰐊"
+                    anchors.verticalCenter: parent.verticalCenter
+                }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, 300)
-                    text: !Sys.player ? "Search" : [Sys.player.trackTitle, Sys.player.trackArtist].filter(x => x).join(" · ") || Sys.player.identity
+                    elide: Text.ElideRight
+                    text: actPill.mode === "media" ? [Sys.player.trackTitle, Sys.player.trackArtist].filter(x => x).join(" · ") || Sys.player.identity
+                        : actPill.mode === "window" ? actPill.win.title
+                        : "Search"
                 }
-                Label { visible: !Sys.player; text: "Super+Space"; color: Theme.muted; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+                Label { visible: actPill.mode === "search"; text: "Super"; color: Theme.muted; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
                 Row {
                     visible: Sys.player?.isPlaying ?? false
                     spacing: 2
@@ -120,7 +137,7 @@ ShellRoot {
                 Glyph { anchors.verticalCenter: parent.verticalCenter; icon: Sys.muted ? "󰝟" : "󰕾" }
                 Label { anchors.verticalCenter: parent.verticalCenter; text: Math.round(Sys.volume * 100) + "%"; visible: !Sys.muted }
                 Glyph { anchors.verticalCenter: parent.verticalCenter; icon: "󰁹"; visible: Sys.hasBattery }
-                Label { anchors.verticalCenter: parent.verticalCenter; text: (Sys.st.bat || "") + "%"; visible: Sys.hasBattery }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: Sys.batPct + "%"; visible: Sys.hasBattery }
             }
             ControlCenter { id: ccPop; pill: statusPill }
             Connections {
@@ -134,7 +151,7 @@ ShellRoot {
                 screen: scr.modelData
                 side: 1
                 offset: clockPill.implicitWidth + statusPill.implicitWidth + 2 * Theme.gap
-                visible: SystemTray.items.values.length > 0
+                shown: SystemTray.items.values.length > 0
                 spacing: 8
                 Repeater {
                     model: SystemTray.items
@@ -163,6 +180,7 @@ ShellRoot {
         }
     }
 
+    Extras {}
     SettingsWindow { id: settingsWin }
     Connections {
         target: Sys

@@ -9,6 +9,10 @@ PanelWindow {
     property int side: 0            // -1 left edge, 0 centre, 1 right edge
     property int offset: 0          // extra distance from that edge (for pills stacked on the right)
     property bool reserve: false    // exactly one pill reserves the space so windows start below the bar
+    property bool shown: true       // use instead of visible: fullscreen hides every pill
+    // screen name read once into its own property: reading `screen` inside `visible` loops
+    readonly property string outName: screen ? screen.name : ""
+    visible: shown && !Win.fullOn(outName)
     property alias spacing: row.spacing
     property alias pressed: ma.pressed
     signal clicked(var mouse)
