@@ -16,7 +16,7 @@ plugin=org.kde.plasma.folder
 wallpaperplugin=org.kde.image
 
 [Containments][70][Wallpaper][org.kde.image][General]
-Image=file:///home/chetak/Pictures/Wallpapers/nava-dark.png
+Image=file:///home/chetak/Pictures/Wallpapers/nava-light.png
 
 [ScreenMapping]
 itemsOnDisabledScreens=

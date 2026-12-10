@@ -21,9 +21,6 @@ TintColor=#26FFFFFF
 TopCornerRadius=12
 WindowClasses=dolphin\norg.kde.kalk\nsystemsettings\ncom.mitchellh.ghostty\norg.kde.ark\norg.kde.gwenview\norg.kde.kate
 
-[ModifierOnlyShortcuts]
-Meta=org.kde.kglobalaccel,/component/kwin,org.kde.kglobalaccel.Component,invokeShortcut,Overview
-
 [NightColor]
 Active=false
 Mode=Constant
@@ -33,9 +30,12 @@ blurEnabled=false
 contrastEnabled=false
 glassEnabled=true
 krohnkiteEnabled=true
+ouros-hide-plasma-osdEnabled=true
+ouros-follow-windowEnabled=true
 translucencyEnabled=false
 
 [Script-krohnkite]
+floatingTitle=Our OS Settings
 screenGapBetween=12
 screenGapBottom=12
 screenGapLeft=12
