@@ -1,0 +1,7 @@
+# atuin: searchable shell history (Ctrl+R). omerxx's settings, kept local: no sync server, no AI.
+style = "compact"
+enter_accept = true
+search_mode = "fuzzy"
+filter_mode_shell_up_key_binding = "session"
+auto_sync = false
+update_check = false

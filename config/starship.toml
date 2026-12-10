@@ -1,80 +1,56 @@
-# Nord-themed starship prompt
+# Our OS prompt (omerxx-style): folder and ➜ on the left, everything else on the right edge.
+# Colours are terminal palette names, so they follow Ghostty's light/dark ouros themes (cyan = our teal).
 add_newline = false
 command_timeout = 1000
-
-format = """
-[](#5E81AC)\
-$username\
-[](bg:#81A1C1 fg:#5E81AC)\
-$directory\
-[](fg:#81A1C1 bg:#8FBCBB)\
-$git_branch\
-$git_status\
-[](fg:#8FBCBB bg:#4C566A)\
-$python\
-$nodejs\
-$rust\
-$docker_context\
-[](fg:#4C566A bg:#3B4252)\
-$cmd_duration\
-[ ](fg:#3B4252)\
-$character """
-
-[username]
-show_always = true
-style_user = "bg:#5E81AC fg:#ECEFF4 bold"
-style_root = "bg:#BF616A fg:#ECEFF4 bold"
-format = '[ $user ]($style)'
-
-[directory]
-home_symbol = ""
-style = "bg:#81A1C1 fg:#2E3440 bold"
-format = "[ $path ]($style)"
-truncation_length = 3
-truncation_symbol = "…/"
-read_only = " "
-
-[directory.substitutions]
-"Documents" = " "
-"Downloads" = " "
-"Music" = " "
-"Pictures" = " "
-
-[git_branch]
-symbol = ""
-style = "bg:#8FBCBB fg:#2E3440 bold"
-format = '[ $symbol $branch ]($style)'
-
-[git_status]
-style = "bg:#8FBCBB fg:#2E3440"
-format = '[$all_status$ahead_behind ]($style)'
-
-[python]
-symbol = ""
-style = "bg:#4C566A fg:#EBCB8B"
-format = '[ $symbol $version( \($virtualenv\)) ]($style)'
-
-[nodejs]
-symbol = ""
-style = "bg:#4C566A fg:#A3BE8C"
-format = '[ $symbol $version ]($style)'
-
-[rust]
-symbol = ""
-style = "bg:#4C566A fg:#D08770"
-format = '[ $symbol $version ]($style)'
-
-[docker_context]
-symbol = ""
-style = "bg:#4C566A fg:#88C0D0"
-format = '[ $symbol $context ]($style)'
-
-[cmd_duration]
-min_time = 500
-style = "bg:#3B4252 fg:#EBCB8B"
-format = '[  $duration ]($style)'
+format = "$directory$character"
+right_format = "$all"
 
 [character]
-success_symbol = "[❯](bold #A3BE8C)"
-error_symbol = "[❯](bold #BF616A)"
-vicmd_symbol = "[❮](bold #EBCB8B)"
+success_symbol = "[➜](bold green)"
+error_symbol = "[➜](bold red)"
+vimcmd_symbol = "[❮](bold yellow)"
+
+[directory]
+style = "bold cyan"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+
+[git_branch]
+symbol = " "
+style = "bold purple"
+format = "[$symbol$branch(:$remote_branch)]($style) "
+
+[git_status]
+style = "bold purple"
+format = "([$all_status$ahead_behind]($style) )"
+
+[cmd_duration]
+min_time = 2000
+style = "yellow"
+format = "[ $duration]($style) "
+
+[python]
+symbol = " "
+format = "[$symbol($version )(\\($virtualenv\\) )]($style)"
+
+[nodejs]
+symbol = " "
+format = "[$symbol($version )]($style)"
+
+[rust]
+symbol = " "
+format = "[$symbol($version )]($style)"
+
+[golang]
+symbol = " "
+format = "[$symbol($version )]($style)"
+
+[docker_context]
+disabled = true
+
+[package]
+disabled = true
+
+[line_break]
+disabled = true

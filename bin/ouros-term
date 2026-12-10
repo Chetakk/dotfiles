@@ -1,0 +1,11 @@
+#!/bin/sh
+# Ghostty's shell: tmux with the Catppuccin bar. Reuses a detached session, else starts a new one.
+# Without tmux installed it falls back to plain zsh.
+command -v tmux >/dev/null || exec /usr/bin/zsh -l
+P="$HOME/.local/share/tmux/plugins"
+[ -d "$P/tpm" ] || git clone -q --depth 1 https://github.com/tmux-plugins/tpm "$P/tpm" 2>/dev/null
+# first run (or a plugin added to tmux.conf): fetch the plugins before tmux loads them
+[ -d "$P/tmux-sessionx" ] || "$P/tpm/bin/install_plugins" >/dev/null 2>&1
+free=$(tmux list-sessions -F '#{session_attached} #{session_name}' 2>/dev/null | awk '$1==0{print $2; exit}')
+[ -n "$free" ] && exec tmux attach -t "$free"
+exec tmux new-session

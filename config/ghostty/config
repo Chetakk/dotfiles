@@ -1,0 +1,20 @@
+# Our OS: glass terminal matching the Quickshell bar (Theme.qml colours)
+font-family = JetBrainsMono Nerd Font
+font-size = 13
+# always dark, like the video: the stars need a dark sky
+theme = ouros-dark
+background-opacity = 0.95
+background-blur = true
+window-padding-x = 14
+window-padding-y = 12
+window-decoration = none
+cursor-style = bar
+cursor-color = #4fb3a9
+selection-background = #4fb3a9
+selection-foreground = #ffffff
+gtk-titlebar = false
+confirm-close-surface = false
+command = /home/chetak/.local/bin/ouros-term
+mouse-hide-while-typing = true
+# starfield behind the text; Our OS Settings switches it by writing this file (absent = off)
+config-file = ?~/.local/state/ouros/ghostty-shader
