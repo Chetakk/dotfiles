@@ -7,7 +7,7 @@ import Quickshell.Services.Mpris
 
 // Glass dock in the same language as the bar pills, with what Plasma's task manager does: favourites + running
 // apps, a dot per window, hover list of windows (with close and media controls), right-click jump list and window
-// actions, badges and progress, audio indicator with mute, attention bounce, drop files to open them with an app.
+// actions, badges and progress, audio indicator with mute, an orange dot when an app wants attention, drop files to open them with an app.
 // Hides while a window overlaps it; push the pointer to the bottom edge to bring it back.
 Scope {
     id: root
@@ -219,14 +219,6 @@ Scope {
                             NumberAnimation { target: cell; property: "lift"; to: 12; duration: 160; easing.type: Easing.OutQuad }
                             SpringAnimation { target: cell; property: "lift"; to: 0; spring: 4; damping: 0.25 }
                         }
-                        SequentialAnimation {        // keeps bouncing while the app wants attention
-                            running: cell.urgent
-                            loops: Animation.Infinite
-                            NumberAnimation { target: cell; property: "lift"; to: 10; duration: 220; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: cell; property: "lift"; to: 0; duration: 380; easing.type: Easing.OutBounce }
-                            PauseAnimation { duration: 900 }
-                            onStopped: cell.lift = 0
-                        }
                         MouseArea {
                             id: ma
                             anchors.fill: parent
@@ -263,7 +255,7 @@ Scope {
                                 }
                                 menu.visible = false;
                                 if (cell.wins.length === 0 || m.button === Qt.MiddleButton) {
-                                    cell.entry?.execute();
+                                    Sys.run(cell.entry);
                                     hop.restart();
                                 } else if (cell.wins.length === 1 && cell.active) {
                                     Win.minimize(cell.wins[0].id);     // click the focused app again to tuck it away
@@ -281,7 +273,7 @@ Scope {
                                 raiseSoon.stop();
                                 root.dropCell = "";
                                 if (!d.hasUrls || !cell.entry) return;
-                                Quickshell.execDetached(["gtk-launch", cell.entry.id].concat(Array.from(d.urls, u => String(u))));
+                                Sys.launch(["gtk-launch", cell.entry.id].concat(Array.from(d.urls, u => String(u))));
                                 d.accept(Qt.CopyAction);
                                 hop.restart();
                             }
@@ -401,8 +393,8 @@ Scope {
                 const all = f => w.length > 0 && w.every(f);
                 if (w.length > 1) for (const x of w) list.push({ text: (x.active ? "● " : "") + (x.title || id), run: () => Win.activate(x.id), sep: x === w[w.length - 1] });
                 if (e) {
-                    for (const a of e.actions) list.push({ text: a.name, run: () => a.execute(), sep: a === e.actions[e.actions.length - 1] });
-                    list.push({ text: w.length ? "New Window" : "Open", run: () => e.execute() });
+                    for (const a of e.actions) list.push({ text: a.name, run: () => Sys.run(a), sep: a === e.actions[e.actions.length - 1] });
+                    list.push({ text: w.length ? "New Window" : "Open", run: () => Sys.run(e) });
                 }
                 list.push(root.pinned.includes(id)
                     ? { text: "Remove from Favourites", run: () => Settings.pinned = root.pinned.filter(p => p !== id) }

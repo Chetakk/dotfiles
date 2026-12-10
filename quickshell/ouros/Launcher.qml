@@ -12,7 +12,8 @@ Scope {
     property string query: ""
     property int sel: 0
 
-    function toggle() { open = !open; }
+    property var target: Quickshell.screens[0]
+    function toggle() { if (!open) target = Win.activeScreen(); open = !open; }   // open where you're working
     onOpenChanged: { query = ""; sel = 0; if (open) { win.visible = true; input.text = ""; input.forceActiveFocus(); } else closer.restart(); }
     Timer { id: closer; interval: 160; onTriggered: if (!root.open) win.visible = false }
 
@@ -44,14 +45,14 @@ Scope {
     function activate(i) {
         if (calc !== "" && i === -1) { Quickshell.clipboardText = calc; open = false; return; }
         const e = results[i];
-        if (e) e.execute();
+        if (e) Sys.run(e);
         else if (query.trim()) Quickshell.execDetached(["qdbus6", "org.kde.krunner", "/App", "org.kde.krunner.App.query", query.trim()]);
         open = false;
     }
 
     PanelWindow {
         id: win
-        screen: Quickshell.screens[0]
+        screen: root.target
         visible: false
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore

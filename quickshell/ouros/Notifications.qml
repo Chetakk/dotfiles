@@ -86,7 +86,7 @@ Scope {
                 }
                 Label { text: c.n.summary; font.weight: Font.DemiBold; Layout.fillWidth: true; wrapMode: Text.Wrap; maximumLineCount: 2 }
                 Label {
-                    text: c.n.body
+                    text: c.n.body.replace(/<img\b[^>]*>/gi, "")   // bold/italic/links stay; images would be fetched (the icon shows the app's picture)
                     visible: text !== ""
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap

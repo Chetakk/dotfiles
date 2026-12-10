@@ -6,6 +6,8 @@ DIR=~/.local/share/plasma-looks
 FILES=(kwinrc kdeglobals kglobalshortcutsrc plasmashellrc plasma-org.kde.plasma.desktop-appletsrc
        kcminputrc konsolerc spectaclerc glassrc breezerc plasmarc)
 cmd=${1:-list}; name=${2:-}
+# a look is a folder under $DIR: "../Documents" would rm -rf ~/Documents and ".hooks" the hooks
+case $cmd in save|load) [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || { echo "look names are letters, digits, - and _"; exit 1; } ;; esac
 
 case $cmd in
   save)
@@ -25,7 +27,8 @@ case $cmd in
     qdbus6 org.kde.KWin /KWin reconfigure
     echo "$name" > "$DIR/.active"
     # a look may bring its own bar (ouros: Quickshell); every other look stops it
-    if [ -x "$d/on-load" ]; then "$d/on-load"; else pkill -x qs || true; pkill -x quickshell || true; fi   # set -e: pkill fails when nothing runs
+    if [ -x "$d/on-load" ]; then "$d/on-load"
+    else systemctl --user stop ouros-bar.service 2>/dev/null || true; pkill -x qs || true; pkill -x quickshell || true; fi   # set -e: pkill fails when nothing runs
     echo "loaded look '$name' (log out and in if an effect looks stale)" ;;
   list) ls -1 "$DIR" 2>/dev/null || echo "(no saved looks)" ;;
   *) echo "usage: plasma-look save|load NAME | list"; exit 1 ;;

@@ -7,8 +7,8 @@ case "$1" in
   wifi)     nmcli radio wifi "$2" ;;                               # on|off
   bt)       bluetoothctl power "$2" >/dev/null ;;                  # on|off
   br)       qdbus6 org.kde.ScreenBrightness $B org.kde.ScreenBrightness.Display.SetBrightness "$2" 0 ;;
-  shot)     spectacle -r -b -c >/dev/null 2>&1 & ;;
-  settings) systemsettings >/dev/null 2>&1 & ;;
+  shot)     systemd-run --user --scope --slice=app.slice --collect --quiet -- spectacle -r -b -c >/dev/null 2>&1 & ;;   # own scope: survives a bar restart
+  settings) systemd-run --user --scope --slice=app.slice --collect --quiet -- systemsettings >/dev/null 2>&1 & ;;
   lock)     loginctl lock-session ;;
   power)    qdbus6 org.kde.LogoutPrompt /LogoutPrompt promptAll ;;
   dnd)      if [ "$2" = on ]; then kwriteconfig6 --notify --file plasmanotifyrc --group DoNotDisturb --key Until "2100,1,1,0,0,0"

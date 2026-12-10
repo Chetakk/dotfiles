@@ -15,7 +15,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git cmake ninja-build g++
   zsh-autosuggestions zsh-syntax-highlighting fzf zoxide eza bat atuin wl-clipboard
 
 echo "==> 2/6 KDE Plasma, the Glass effect and icon packs"
-[ -d ~/src/kde-glass/kwin-effects-glass/build ] || bash "$D/setup/kde-glass-setup.sh"
+compgen -G '/usr/lib/*/qt6/plugins/kwin/effects/plugins/glass.so' >/dev/null || bash "$D/setup/kde-glass-setup.sh"   # done = the effect is installed
 
 echo "==> 3/6 Quickshell 0.3.2 (the bar), pinned to the revision this setup was built on"
 if ! ~/.local/bin/qs --version 2>/dev/null | grep -q 4f508be; then
@@ -46,7 +46,7 @@ P=~/.local/share/tmux/plugins
 $P/tpm/bin/install_plugins
 
 echo "==> 6/6 Switch to the ouros look (bar, dock, shortcuts, KWin scripts)"
-plasma-look load ouros || echo "Log in to a Plasma (Wayland) session first, then run: plasma-look load ouros"
+"$HOME/.local/bin/plasma-look" load ouros || echo "Log in to a Plasma (Wayland) session first, then run: plasma-look load ouros"
 
 echo
 echo "DONE. Log out, pick 'Plasma (Wayland)' on the login screen, and log in."

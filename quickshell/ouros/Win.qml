@@ -15,7 +15,7 @@ Singleton {
         command: ["python3", "-I", Quickshell.shellDir + "/scripts/windows.py"]
         stdout: SplitParser {
             onRead: l => {
-                try { const d = JSON.parse(l); w.cur = d.cur; w.wins = d.wins; } catch (e) {}
+                try { const d = JSON.parse(l); if (Array.isArray(d.wins) && d.wins.every(x => Array.isArray(x.desk) && Array.isArray(x.g))) { w.cur = +d.cur || 1; w.wins = d.wins; } } catch (e) {}   // any bus client can send here: take only well-formed lists
             }
         }
         onRunningChanged: if (!running) restart.start()   // keep the dock alive if the bridge dies
@@ -25,6 +25,8 @@ Singleton {
     // windows showing on an output's current desktop, and whether the focused one there is fullscreen
     function shown(out) { return wins.filter(x => !x.min && (x.all || x.desk.indexOf(cur) >= 0) && (!x.out || x.out === out)); }
     function fullOn(out) { return shown(out).some(x => x.active && x.full); }
+    // the screen of the focused window, where the Command Bar and clipboard open; the first screen if none
+    function activeScreen() { const o = wins.find(x => x.active)?.out; return Quickshell.screens.find(s => s.name === o) ?? Quickshell.screens[0]; }
 
     // KWin's window search runs an action on a window by id: 0 raise (switching desktop if needed), 1 close
     // (the app still asks about unsaved work), 2 minimize, 3 maximize, 4 fullscreen, 6 keep above; 2-6 toggle

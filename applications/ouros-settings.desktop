@@ -2,7 +2,7 @@
 Type=Application
 Name=Our OS Settings
 Comment=Accent, glass, light/dark, dock, window buttons, tiling
-Exec=/home/chetak/.local/bin/qs -c ouros ipc call settings open
+Exec=sh -c "exec \\$HOME/.local/bin/qs -c ouros ipc call settings open"
 Icon=preferences-desktop-theme
 Categories=Settings;
 Keywords=theme;accent;glass;dock;appearance;

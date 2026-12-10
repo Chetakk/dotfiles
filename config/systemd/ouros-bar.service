@@ -1,0 +1,22 @@
+[Unit]
+Description=Our OS bar and dock (Quickshell)
+PartOf=graphical-session.target
+After=plasma-plasmashell.service
+
+[Service]
+# only while the ouros look is the active one (plasma-look writes .active before it runs the look's on-load)
+ExecCondition=/bin/sh -c 'test "$$(cat %h/.local/share/plasma-looks/.active 2>/dev/null)" = ouros'
+ExecStartPre=-/usr/bin/python3 -I %h/.config/quickshell/ouros/scripts/shortcuts.py
+# re-patch after Krohnkite updates
+ExecStartPre=-/usr/bin/python3 -I %h/.config/quickshell/ouros/scripts/krohnkite-max.py
+ExecStart=%h/.local/bin/qs -c ouros
+# a crash brings the bar, dock and Super-key launcher back after 2 s
+Restart=on-failure
+RestartSec=2
+# stop/restart also ends every helper the bar started (nmcli monitor, badges.py, ...): they ignore SIGPIPE and
+# outlived the old bar for hours. Apps the bar opens get scopes of their own (Sys.launch), so they stay.
+# Running here also keeps the bar out of whatever sandbox restarted it (VS Code's snap blocked notifications).
+KillMode=control-group
+
+[Install]
+WantedBy=plasma-workspace.target

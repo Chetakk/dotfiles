@@ -14,7 +14,8 @@ Scope {
     property int sel: 0
     property var items: []            // {uuid, display, type}, newest first
 
-    function toggle() { open = !open; }
+    property var target: Quickshell.screens[0]
+    function toggle() { if (!open) target = Win.activeScreen(); open = !open; }   // open where you're working
     onOpenChanged: {
         query = ""; sel = 0;
         if (open) { refresh(); win.visible = true; input.text = ""; input.forceActiveFocus(); }
@@ -51,7 +52,7 @@ Scope {
 
     PanelWindow {
         id: win
-        screen: Quickshell.screens[0]
+        screen: root.target
         visible: false
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore

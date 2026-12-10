@@ -2,7 +2,7 @@
 Type=Application
 Name=Control Center
 Comment=Open the Our OS Control Center
-Exec=/home/chetak/.local/bin/qs -c ouros ipc call cc toggle
+Exec=sh -c "exec \\$HOME/.local/bin/qs -c ouros ipc call cc toggle"
 Icon=preferences-system
 NoDisplay=true
 X-KDE-GlobalAccel-CommandShortcut=true

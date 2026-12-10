@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs KDE Plasma 6 next to GNOME (gdm3 stays the login screen), then builds
 # the kwin-effects-glass effect and the Glass app style/decoration.
-# Run as your normal user:  bash ~/kde-glass-setup.sh
+# Run as your normal user:  bash ~/dotfiles/setup/kde-glass-setup.sh   (setup/bootstrap.sh runs it for you)
 # It asks for your sudo password once. Log: ~/kde-glass-setup.log
 set -euo pipefail
 exec > >(tee -a ~/kde-glass-setup.log) 2>&1
@@ -34,7 +34,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 
 echo "==> 3/4 Build kwin-effects-glass (blur + refraction + rounded corners)"
 cd "$SRC"
-[ -d kwin-effects-glass ] && git -C kwin-effects-glass pull --ff-only || git clone https://github.com/4v3ngR/kwin-effects-glass
+if [ -d kwin-effects-glass ]; then git -C kwin-effects-glass pull --ff-only; else git clone https://github.com/4v3ngR/kwin-effects-glass; fi
 rm -rf kwin-effects-glass/build && mkdir kwin-effects-glass/build && cd kwin-effects-glass/build
 cmake .. -DCMAKE_INSTALL_PREFIX=/usr
 make -j"$(nproc)"
@@ -42,9 +42,9 @@ sudo make install
 
 echo "==> 4/4 Build Glass application style + window decoration (Qt6)"
 cd "$SRC"
-[ -d Glass ] && git -C Glass pull --ff-only || git clone --single-branch --depth=1 https://github.com/4v3ngR/Glass.git
+if [ -d Glass ]; then git -C Glass pull --ff-only; else git clone --single-branch --depth=1 https://github.com/4v3ngR/Glass.git; fi
 cd Glass && JOBS="$(nproc)" ./install.sh QT6
 
 echo
-echo "DONE. Tell Claude it finished. It will then set up theme, effects, panels and shortcuts."
+echo "DONE. Glass is installed. If you ran this on its own, continue with: bash ~/dotfiles/setup/bootstrap.sh"
 echo "Then log out, click the gear on the gdm login screen and pick 'Plasma (Wayland)'."

@@ -11,6 +11,8 @@ ColumnLayout {
     property var nets: []
     property string openSsid: ""      // row showing the password field
     property string status: ""
+    property string forgetSsid: ""   // Forget armed for this network (a second click within 3 s forgets it)
+    Timer { id: disarm; interval: 3000; onTriggered: page.forgetSsid = "" }
     property bool busy: false
 
     function refresh() { lister.running = true; }
@@ -83,10 +85,15 @@ ColumnLayout {
                     Glyph { icon: "󰌾"; visible: row.modelData.secured; font.pixelSize: 13; color: Theme.muted }
                     Label {   // small text actions for the current / saved network
                         visible: row.modelData.inuse || row.modelData.known
-                        text: row.modelData.inuse ? "Disconnect" : "Forget"
-                        color: Theme.accent; font.pixelSize: 12
+                        text: row.modelData.inuse ? "Disconnect" : page.forgetSsid === row.modelData.ssid ? "Click again to forget" : "Forget"
+                        color: page.forgetSsid === row.modelData.ssid ? "#e5484d" : Theme.accent; font.pixelSize: 12
                         MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
-                            onClicked: row.modelData.inuse ? page.run(["disconnect"]) : page.run(["forget", row.modelData.ssid]) }
+                            onClicked: {
+                                if (row.modelData.inuse) page.run(["disconnect"]);
+                                else if (page.forgetSsid === row.modelData.ssid) { page.forgetSsid = ""; page.run(["forget", row.modelData.ssid]); }
+                                else { page.forgetSsid = row.modelData.ssid; disarm.restart(); }
+                            }
+                        }
                     }
                 }
                 RowLayout {   // password field for a new secured network

@@ -20,7 +20,10 @@ def apply(app, props):
     s = state.setdefault(app, {"count": 0, "count-visible": False, "progress": 0.0, "progress-visible": False, "urgent": False})
     for k in s:
         if k in props:
-            s[k] = props[k]
+            try:   # any app can send anything: one {"count": "lots"} used to break view() for good
+                s[k] = type(s[k])(props[k])
+            except (TypeError, ValueError):
+                pass
     return True
 
 
@@ -48,6 +51,9 @@ if __name__ == "__main__" and sys.argv[1:] == ["--test"]:
     apply("application://org.telegram.desktop.desktop", {"count-visible": False})   # hidden count drops the badge
     assert view() == {}
     assert not apply("bogus", {"count": 1})
+    apply("application://evil.desktop", {"count": "lots", "count-visible": True, "progress": [1]})
+    apply("application://org.telegram.desktop.desktop", {"count": 2, "count-visible": True})
+    assert view() == {"org.telegram.desktop": {"count": 2, "progress": -1, "urgent": False}}   # bad values dropped, later updates still show
     print("ok")
     sys.exit(0)
 

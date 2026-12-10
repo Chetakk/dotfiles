@@ -36,11 +36,17 @@ Singleton {
     readonly property real brightness: +st.brmax > 0 ? +st.br / +st.brmax : -1
     readonly property bool dndOn: {
         const p = (st.dnd || "").split(",").map(Number);
-        return p.length >= 3 && new Date(p[0], p[1] - 1, p[2]) > new Date();
+        return p.length >= 3 && new Date(p[0], p[1] - 1, p[2], p[3] || 0, p[4] || 0, p[5] || 0) > new Date();   // to the second, not to the day
     }
     readonly property bool nightOn: st.night === "true"
 
     function poke() { refresh.restart(); }      // re-read status soon
+    // apps start in a systemd scope of their own: the bar's service ends its whole group on stop/restart,
+    // and apps launched straight from the bar would go down with it
+    function launch(cmd, dir) {
+        Quickshell.execDetached({ command: ["systemd-run", "--user", "--scope", "--slice=app.slice", "--collect", "--quiet", "--"].concat(cmd), workingDirectory: dir || "" });
+    }
+    function run(entry) { if (entry) launch(entry.command, entry.workingDirectory); }   // a DesktopEntry or DesktopAction
     function act(args) {
         Quickshell.execDetached([dir + "/act.sh"].concat(args));
         refresh.restart();
