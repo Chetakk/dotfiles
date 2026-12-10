@@ -25,5 +25,9 @@ case $w in
   icons)    [ "$(kreadconfig6 --group Icons --key Theme)" = "$v" ] || {
               /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons "$v" >/dev/null 2>&1
               gsettings set org.gnome.desktop.interface icon-theme "$v"; } ;;
+  starfield) # Ghostty's config includes this file if present; new terminal windows pick it up
+            f=$HOME/.local/state/ouros/ghostty-shader
+            if [ "$v" = true ]; then mkdir -p "${f%/*}"; echo "custom-shader = $HOME/.config/ghostty/shaders/starfield.glsl" > "$f"
+            else rm -f "$f"; fi ;;
   *)        echo "unknown setting: $w" >&2; exit 1 ;;
 esac

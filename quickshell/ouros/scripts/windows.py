@@ -26,6 +26,29 @@ def kwin(path, iface, method, args=None, rtype=None):
     return bus.call_sync("org.kde.KWin", path, iface, method, args, rtype, Gio.DBusCallFlags.NONE, 5000)
 
 
+def move(n, ids):
+    """windows.py move N ID...: put exactly these windows on desktop N (a one-off KWin script; ids that
+    no longer exist are skipped, so nothing else can be moved by mistake)."""
+    import json, tempfile
+    js = (f"const ids = {json.dumps(ids)}; const d = workspace.desktops.find(d => d.x11DesktopNumber === {int(n)});\n"
+          "if (d) workspace.windowList().forEach(w => { if (ids.indexOf(w.internalId.toString()) >= 0) w.desktops = [d]; });\n")
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+        f.write(js)
+    name = "ouros-move-" + str(os.getpid())
+    try:
+        kwin("/Scripting", "org.kde.kwin.Scripting", "loadScript",
+             GLib.Variant("(ss)", (f.name, name)), GLib.VariantType("(i)"))
+        kwin("/Scripting", "org.kde.kwin.Scripting", "start")
+    finally:
+        kwin("/Scripting", "org.kde.kwin.Scripting", "unloadScript", GLib.Variant("(s)", (name,)))
+        os.unlink(f.name)
+
+
+if sys.argv[1:2] == ["move"]:
+    move(sys.argv[2], sys.argv[3:])
+    sys.exit(0)
+
+
 def flush():
     global pending
     pending = False
@@ -53,9 +76,11 @@ def unload():
 
 def on_name(conn, name):
     unload()
-    sid = kwin("/Scripting", "org.kde.kwin.Scripting", "loadScript",
-               GLib.Variant("(ss)", (JS, SCRIPT)), GLib.VariantType("(i)")).unpack()[0]
-    kwin(f"/Scripting/Script{sid}", "org.kde.kwin.Script", "run")
+    kwin("/Scripting", "org.kde.kwin.Scripting", "loadScript",
+         GLib.Variant("(ss)", (JS, SCRIPT)), GLib.VariantType("(i)"))
+    # start(), not /Scripting/Script<id>.run: KWin reuses an unloaded script's id while its old D-Bus path
+    # lingers, so run() would hit the dead script and the new one would never send anything
+    kwin("/Scripting", "org.kde.kwin.Scripting", "start")
 
 
 def stop(*_):

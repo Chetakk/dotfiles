@@ -14,8 +14,10 @@ Singleton {
     property alias buttons: a.buttons      // right | left | hidden
     property alias tiling: a.tiling
     property alias focusRing: a.focusRing
+    property alias starfield: a.starfield  // Ghostty stars behind the text
     property alias iconTheme: a.iconTheme
     property alias wallpaper: a.wallpaper  // a day/night pair name ("nava") or an image file in ~/Pictures/Wallpapers
+    property alias pinned: a.pinned        // dock favourites (desktop ids); null = the dock's default set
     property bool loaded: false
 
     FileView {
@@ -34,8 +36,10 @@ Singleton {
             property string buttons: "hidden"
             property bool tiling: true
             property bool focusRing: true
+            property bool starfield: true
             property string iconTheme: ""
             property string wallpaper: "nava"
+            property var pinned: null
         }
     }
 
@@ -44,6 +48,7 @@ Singleton {
     onGlassChanged: if (loaded) apply("glass", glass)
     onButtonsChanged: if (loaded) apply("buttons", buttons)
     onTilingChanged: if (loaded) apply("tiling", tiling)
+    onStarfieldChanged: if (loaded) apply("starfield", starfield)
     onIconThemeChanged: if (loaded && iconTheme) apply("icons", iconTheme)
-    onLoadedChanged: if (loaded) { apply("accent", accent); apply("glass", glass); apply("buttons", buttons); apply("tiling", tiling); }
+    onLoadedChanged: if (loaded) { apply("accent", accent); apply("glass", glass); apply("buttons", buttons); apply("tiling", tiling); apply("starfield", starfield); }
 }

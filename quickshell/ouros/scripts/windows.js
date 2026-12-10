@@ -7,7 +7,13 @@ function info(w) {
         cls: w.resourceClass || "",
         title: w.caption,
         min: w.minimized,
+        urgent: w.demandsAttention,
+        pid: w.pid,
         full: w.fullScreen,
+        max: w.maximizeMode === 3,
+        above: w.keepAbove,
+        below: w.keepBelow,
+        shade: w.shade,
         active: workspace.activeWindow === w,
         all: w.onAllDesktops,
         desk: w.desktops.map(d => d.x11DesktopNumber),
@@ -22,7 +28,8 @@ function send() {
 }
 function watch(w) {
     ["captionChanged", "minimizedChanged", "frameGeometryChanged", "desktopsChanged",
-     "outputChanged", "fullScreenChanged"].forEach(s => { if (w[s]) w[s].connect(send); });
+     "outputChanged", "fullScreenChanged", "demandsAttentionChanged",
+     "maximizedChanged", "keepAboveChanged", "keepBelowChanged", "shadeChanged"].forEach(s => { if (w[s]) w[s].connect(send); });
 }
 workspace.windowList().forEach(watch);
 workspace.windowAdded.connect(w => { watch(w); send(); });

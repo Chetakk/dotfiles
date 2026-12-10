@@ -2,8 +2,19 @@
     "accent": "#4fb3a9",
     "buttons": "hidden",
     "dock": "always",
+    "focusRing": true,
     "glass": 15,
-    "theme": "auto",
+    "iconTheme": "Colloid-Teal",
+    "pinned": [
+        "google-chrome",
+        "org.kde.dolphin",
+        "firefox_firefox",
+        "org.kde.kalk",
+        "systemsettings",
+        "code_code"
+    ],
+    "starfield": true,
+    "theme": "dark",
     "tiling": true,
-    "wallpaper": "nava"
+    "wallpaper": "nordic-wallpaper-scaled.jpeg"
 }

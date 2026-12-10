@@ -237,6 +237,12 @@ Scope {
                 LiquidSwitch { on: Settings.focusRing; onToggled: Settings.focusRing = !Settings.focusRing }
             }
 
+            Row2 {
+                Name { text: "Starfield" }
+                Label { text: "Drifting stars behind the terminal text"; color: Theme.muted; font.pixelSize: 12; Layout.fillWidth: true }
+                LiquidSwitch { on: Settings.starfield; onToggled: Settings.starfield = !Settings.starfield }
+            }
+
             Section { text: "SHORTCUTS" }
             GridLayout {
                 Layout.fillWidth: true
